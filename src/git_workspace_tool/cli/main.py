@@ -9,6 +9,7 @@ from pathlib import Path
 from git_workspace_tool.adapters.filesystem.local_filesystem import LocalFileSystemAdapter
 from git_workspace_tool.adapters.git_client.shell_git_client import ShellGitClientAdapter
 from git_workspace_tool.adapters.git_providers.bitbucket_cloud import BitbucketCloudGitProviderAdapter
+from git_workspace_tool.adapters.git_providers.gitlab_cloud import GitLabCloudGitProviderAdapter
 from git_workspace_tool.application.use_cases.git_workspace_scanner import (
     GitWorkspaceScanner,
     ScanExecutionSummary,
@@ -115,16 +116,24 @@ def main() -> int:
 
 
 def _build_scanner(provider: str, config) -> GitWorkspaceScanner:
-    if provider != "bitbucket":
+    if provider == "bitbucket":
+        provider_adapter = BitbucketCloudGitProviderAdapter(
+            api_base_url=config.bitbucket_api_base_url,
+            token=config.bitbucket_token,
+            username=config.bitbucket_username,
+            app_password=config.bitbucket_app_password,
+            timeout_seconds=config.bitbucket_timeout_seconds,
+        )
+    elif provider == "gitlab":
+        if not config.gitlab_token:
+            raise RuntimeError("GITLAB_PAT is required when using the gitlab provider")
+        provider_adapter = GitLabCloudGitProviderAdapter(
+            api_base_url=config.gitlab_api_base_url,
+            token=config.gitlab_token,
+            timeout_seconds=config.gitlab_timeout_seconds,
+        )
+    else:
         raise RuntimeError(f"Provider '{provider}' is not implemented yet")
-
-    provider_adapter = BitbucketCloudGitProviderAdapter(
-        api_base_url=config.bitbucket_api_base_url,
-        token=config.bitbucket_token,
-        username=config.bitbucket_username,
-        app_password=config.bitbucket_app_password,
-        timeout_seconds=config.bitbucket_timeout_seconds,
-    )
 
     return GitWorkspaceScanner(
         git_provider=provider_adapter,
