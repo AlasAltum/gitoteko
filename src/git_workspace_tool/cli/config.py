@@ -23,6 +23,9 @@ class AppConfig:
     bitbucket_app_password: str | None
     bitbucket_api_base_url: str
     bitbucket_timeout_seconds: float
+    gitlab_token: str | None
+    gitlab_api_base_url: str
+    gitlab_timeout_seconds: float
 
 
 def load_config(args, env: Mapping[str, str]) -> AppConfig:
@@ -83,6 +86,15 @@ def load_config(args, env: Mapping[str, str]) -> AppConfig:
     except ValueError as error:
         raise ValueError("BITBUCKET_TIMEOUT_SECONDS must be a number") from error
 
+    gitlab_token = _normalize_empty(env.get("GITLAB_PAT"))
+    gitlab_api_base_url = _normalize_empty(env.get("GITLAB_API_BASE_URL")) or "https://gitlab.com"
+
+    raw_gitlab_timeout = _normalize_empty(env.get("GITLAB_TIMEOUT_SECONDS"))
+    try:
+        gitlab_timeout_seconds = float(raw_gitlab_timeout) if raw_gitlab_timeout else 30.0
+    except ValueError as error:
+        raise ValueError("GITLAB_TIMEOUT_SECONDS must be a number") from error
+
     return AppConfig(
         provider=provider,
         workspace=workspace,
@@ -97,6 +109,9 @@ def load_config(args, env: Mapping[str, str]) -> AppConfig:
         bitbucket_app_password=bitbucket_app_password,
         bitbucket_api_base_url=bitbucket_api_base_url,
         bitbucket_timeout_seconds=bitbucket_timeout_seconds,
+        gitlab_token=gitlab_token,
+        gitlab_api_base_url=gitlab_api_base_url,
+        gitlab_timeout_seconds=gitlab_timeout_seconds,
     )
 
 

@@ -21,6 +21,14 @@ Rules are implemented with a hexagonal architecture boundary and a strategy patt
   - SSH keys already set up for repository cloning
 - No external Python dependencies (uses standard library only)
 
+## Supported providers
+
+| Provider   | Auth mechanism                              | Workspace concept |
+|------------|---------------------------------------------|-------------------|
+| Bitbucket  | `BITBUCKET_TOKEN` or username/app-password  | Workspace         |
+| GitLab     | `GITLAB_PAT` (Personal Access Token)        | Group             |
+| GitHub     | (not yet implemented)                       | Organization      |
+
 ## Core behavior
 
 The scanner:
@@ -56,7 +64,8 @@ pip install -e .
 cp .env.example .env
 # Edit .env with your credentials:
 # - BITBUCKET_TOKEN or BITBUCKET_USERNAME/BITBUCKET_APP_PASSWORD
-# - GIT_WORKSPACE (your organization/workspace name)
+# - GITLAB_PAT (Personal Access Token with read_api scope)
+# - GIT_WORKSPACE (your organization/workspace/group name)
 # - BASE_DIR (where repositories will be cloned)
 # - SONARQUBE_URL and SONARQUBE_TOKEN (if using Sonar scans)
 ```
@@ -67,6 +76,17 @@ Dry-run (lists repositories without cloning):
 
 ```bash
 set -a && source .env && set +a
+PYTHONPATH=src .venv/bin/python -m git_workspace_tool --dry-run
+```
+
+### GitLab quick start
+
+```bash
+export GIT_PROVIDER=gitlab
+export GIT_WORKSPACE=my-gitlab-group
+export GITLAB_PAT=glpat-xxxxxxxxxxxxxxxxxxxx
+export BASE_DIR=/tmp/gitoteko-workspace
+
 PYTHONPATH=src .venv/bin/python -m git_workspace_tool --dry-run
 ```
 
