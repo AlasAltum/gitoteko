@@ -26,6 +26,10 @@ class AppConfig:
     gitlab_token: str | None
     gitlab_api_base_url: str
     gitlab_timeout_seconds: float
+    github_token: str | None
+    github_api_base_url: str
+    github_timeout_seconds: float
+    github_clone_protocol: str
 
 
 def load_config(args, env: Mapping[str, str]) -> AppConfig:
@@ -95,6 +99,19 @@ def load_config(args, env: Mapping[str, str]) -> AppConfig:
     except ValueError as error:
         raise ValueError("GITLAB_TIMEOUT_SECONDS must be a number") from error
 
+    github_token = _normalize_empty(env.get("GITHUB_TOKEN"))
+    github_api_base_url = _normalize_empty(env.get("GITHUB_API_BASE_URL")) or "https://api.github.com"
+
+    raw_github_timeout = _normalize_empty(env.get("GITHUB_TIMEOUT_SECONDS"))
+    try:
+        github_timeout_seconds = float(raw_github_timeout) if raw_github_timeout else 30.0
+    except ValueError as error:
+        raise ValueError("GITHUB_TIMEOUT_SECONDS must be a number") from error
+
+    github_clone_protocol = (_normalize_empty(env.get("GITHUB_CLONE_PROTOCOL")) or "https").lower()
+    if github_clone_protocol not in {"https", "ssh"}:
+        raise ValueError("GITHUB_CLONE_PROTOCOL must be one of: https, ssh")
+
     return AppConfig(
         provider=provider,
         workspace=workspace,
@@ -112,6 +129,10 @@ def load_config(args, env: Mapping[str, str]) -> AppConfig:
         gitlab_token=gitlab_token,
         gitlab_api_base_url=gitlab_api_base_url,
         gitlab_timeout_seconds=gitlab_timeout_seconds,
+        github_token=github_token,
+        github_api_base_url=github_api_base_url,
+        github_timeout_seconds=github_timeout_seconds,
+        github_clone_protocol=github_clone_protocol,
     )
 
 

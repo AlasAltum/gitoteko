@@ -132,6 +132,20 @@ def _build_scanner(provider: str, config) -> GitWorkspaceScanner:
             token=config.gitlab_token,
             timeout_seconds=config.gitlab_timeout_seconds,
         )
+    elif provider == "github":
+        from git_workspace_tool.adapters.git_providers.github_auth import (
+            resolve_github_token,
+        )
+        from git_workspace_tool.adapters.git_providers.github_cloud import (
+            GitHubCloudGitProviderAdapter,
+        )
+
+        provider_adapter = GitHubCloudGitProviderAdapter(
+            api_base_url=config.github_api_base_url,
+            token=resolve_github_token(config.github_token),
+            clone_protocol=config.github_clone_protocol,
+            timeout_seconds=config.github_timeout_seconds,
+        )
     else:
         raise RuntimeError(f"Provider '{provider}' is not implemented yet")
 

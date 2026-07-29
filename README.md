@@ -17,17 +17,18 @@ Rules are implemented with a hexagonal architecture boundary and a strategy patt
 
 - Python 3.11 or higher
 - Git CLI installed and available in PATH
-- SSH access configured for the target provider (GitHub, Bitbucket, GitLab)
-  - SSH keys already set up for repository cloning
+- Clone credentials configured for the selected provider and transport
+  - SSH requires a provider-authorized SSH key
+  - Authenticated GitHub HTTPS cloning can be configured with `gh auth setup-git`
 - No external Python dependencies (uses standard library only)
 
 ## Supported providers
 
-| Provider   | Auth mechanism                              | Workspace concept |
-|------------|---------------------------------------------|-------------------|
-| Bitbucket  | `BITBUCKET_TOKEN` or username/app-password  | Workspace         |
-| GitLab     | `GITLAB_PAT` (Personal Access Token)        | Group             |
-| GitHub     | (not yet implemented)                       | Organization      |
+| Provider   | Auth mechanism                                      | Workspace concept |
+|------------|-----------------------------------------------------|-------------------|
+| Bitbucket  | `BITBUCKET_TOKEN` or username/app-password          | Workspace         |
+| GitLab     | `GITLAB_PAT` (Personal Access Token)                | Group             |
+| GitHub     | `GITHUB_TOKEN`, falling back to authenticated `gh`  | Organization      |
 
 ## Core behavior
 
@@ -65,6 +66,7 @@ cp .env.example .env
 # Edit .env with your credentials:
 # - BITBUCKET_TOKEN or BITBUCKET_USERNAME/BITBUCKET_APP_PASSWORD
 # - GITLAB_PAT (Personal Access Token with read_api scope)
+# - GITHUB_TOKEN, or authenticate locally with: gh auth login
 # - GIT_WORKSPACE (your organization/workspace/group name)
 # - BASE_DIR (where repositories will be cloned)
 # - SONARQUBE_URL and SONARQUBE_TOKEN (if using Sonar scans)
@@ -77,6 +79,31 @@ Dry-run (lists repositories without cloning):
 ```bash
 set -a && source .env && set +a
 PYTHONPATH=src .venv/bin/python -m git_workspace_tool --dry-run
+```
+
+### GitHub quick start
+
+The adapter calls GitHub's REST API directly. It prefers `GITHUB_TOKEN` and falls
+back to the token stored by an authenticated `gh` CLI. HTTPS is the default clone
+transport; SSH is also supported.
+
+```bash
+gh auth status
+# Required once if private repositories will be cloned over HTTPS:
+gh auth setup-git
+
+export GIT_PROVIDER=github
+export GIT_WORKSPACE=revi-cl
+export GITHUB_CLONE_PROTOCOL=https
+export BASE_DIR=/tmp/gitoteko-revi-cl
+
+PYTHONPATH=src .venv/bin/python -m git_workspace_tool --dry-run
+```
+
+To select SSH clone URLs instead:
+
+```bash
+export GITHUB_CLONE_PROTOCOL=ssh
 ```
 
 ### GitLab quick start
