@@ -94,6 +94,7 @@ class GitHubCloudGitProviderAdapter(GitProviderPort):
         return {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self._token}",
+            "User-Agent": "gitoteko",
             "X-GitHub-Api-Version": "2022-11-28",
         }
 
